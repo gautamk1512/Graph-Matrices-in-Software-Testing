@@ -1,0 +1,81 @@
+{% extends 'testing/base.html' %}
+
+{% block title %}Create Graph - Graph Matrices Testing{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus me-2"></i>Create New Control Flow Graph</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                <i class="fas fa-tag me-1"></i>Graph Name *
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.name.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left me-1"></i>Description
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.description.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Create Graph
+                            </button>
+                            <a href="{% url 'index' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Help Section -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Next Steps</h5>
+                </div>
+                <div class="card-body">
+                    <p>After creating your control flow graph, you'll be able to:</p>
+                    <ul>
+                        <li><strong>Add Nodes:</strong> Define the nodes in your control flow graph</li>
+                        <li><strong>Add Edges:</strong> Connect nodes with labeled edges</li>
+                        <li><strong>Generate Matrices:</strong> View graph matrix and connection matrix</li>
+                        <li><strong>Calculate Complexity:</strong> Get cyclomatic complexity automatically</li>
+                    </ul>
+                    
+                    <div class="alert alert-light mt-3">
+                        <strong>Tip:</strong> You can also try the 
+                        <a href="{% url 'create_example_graph' %}" class="alert-link">GeeksforGeeks example</a> 
+                        to see how the system works with a pre-built graph.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

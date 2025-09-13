@@ -1,0 +1,237 @@
+{% extends 'testing/base.html' %}
+
+{% block title %}Manage Nodes & Edges - {{ graph.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-cogs me-2 text-info"></i>Manage Nodes & Edges</h2>
+                    <p class="text-muted mb-0">Graph: <strong>{{ graph.name }}</strong></p>
+                </div>
+                <a href="{% url 'graph_detail' graph.id %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Graph
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <!-- Nodes Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-circle me-2"></i>Nodes</h5>
+                        <small>Define the nodes in your control flow graph</small>
+                    </div>
+                    <div class="card-body">
+                        {{ node_formset.management_form }}
+                        
+                        <div id="node-forms">
+                            {% for form in node_formset %}
+                                <div class="node-form border rounded p-3 mb-3">
+                                    {% if form.non_field_errors %}
+                                        <div class="alert alert-danger">
+                                            {{ form.non_field_errors }}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="row align-items-center">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Node ID *</label>
+                                            {{ form.node_id }}
+                                            {% if form.node_id.errors %}
+                                                <div class="text-danger small">{{ form.node_id.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Label</label>
+                                            {{ form.label }}
+                                            {% if form.label.errors %}
+                                                <div class="text-danger small">{{ form.label.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-3">
+                                            {% if form.DELETE %}
+                                                <div class="form-check">
+                                                    {{ form.DELETE }}
+                                                    <label class="form-check-label text-danger" for="{{ form.DELETE.id_for_label }}">
+                                                        <i class="fas fa-trash me-1"></i>Delete
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    {% for hidden in form.hidden_fields %}
+                                        {{ hidden }}
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Tip:</strong> Node IDs should be unique integers. Labels are optional but help identify nodes.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edges Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-arrow-right me-2"></i>Edges</h5>
+                        <small>Define the connections between nodes</small>
+                    </div>
+                    <div class="card-body">
+                        {{ edge_formset.management_form }}
+                        
+                        <div id="edge-forms">
+                            {% for form in edge_formset %}
+                                <div class="edge-form border rounded p-3 mb-3">
+                                    {% if form.non_field_errors %}
+                                        <div class="alert alert-danger">
+                                            {{ form.non_field_errors }}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="row align-items-center">
+                                        <div class="col-md-3">
+                                            <label class="form-label">From Node *</label>
+                                            {{ form.from_node }}
+                                            {% if form.from_node.errors %}
+                                                <div class="text-danger small">{{ form.from_node.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">To Node *</label>
+                                            {{ form.to_node }}
+                                            {% if form.to_node.errors %}
+                                                <div class="text-danger small">{{ form.to_node.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Edge Label *</label>
+                                            {{ form.label }}
+                                            {% if form.label.errors %}
+                                                <div class="text-danger small">{{ form.label.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-3">
+                                            {% if form.DELETE %}
+                                                <div class="form-check">
+                                                    {{ form.DELETE }}
+                                                    <label class="form-check-label text-danger" for="{{ form.DELETE.id_for_label }}">
+                                                        <i class="fas fa-trash me-1"></i>Delete
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    {% for hidden in form.hidden_fields %}
+                                        {{ hidden }}
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Tip:</strong> Edge labels are typically single letters (a, b, c, etc.). You can create self-loops by setting the same node as both 'From' and 'To'.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                    <a href="{% url 'graph_detail' graph.id %}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Help Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-question-circle me-2"></i>How to Use</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Adding Nodes:</h6>
+                            <ul>
+                                <li>Enter unique integer IDs for each node</li>
+                                <li>Labels are optional but recommended</li>
+                                <li>Use sequential numbers (1, 2, 3, 4) for clarity</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Adding Edges:</h6>
+                            <ul>
+                                <li>Select source and destination nodes</li>
+                                <li>Use single letter labels (a, b, c, etc.)</li>
+                                <li>Self-loops are allowed (same from/to node)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3">
+                        <strong>Note:</strong> You must save nodes before you can create edges between them. If you don't see your nodes in the edge dropdowns, save the form first.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add some JavaScript to improve the form experience
+document.addEventListener('DOMContentLoaded', function() {
+    // Highlight forms when they have errors
+    const formsWithErrors = document.querySelectorAll('.node-form, .edge-form');
+    formsWithErrors.forEach(form => {
+        if (form.querySelector('.text-danger')) {
+            form.classList.add('border-danger');
+        }
+    });
+    
+    // Add visual feedback for delete checkboxes
+    const deleteCheckboxes = document.querySelectorAll('input[name$="-DELETE"]');
+    deleteCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const form = this.closest('.node-form, .edge-form');
+            if (this.checked) {
+                form.style.opacity = '0.5';
+                form.style.backgroundColor = '#f8d7da';
+            } else {
+                form.style.opacity = '1';
+                form.style.backgroundColor = '';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

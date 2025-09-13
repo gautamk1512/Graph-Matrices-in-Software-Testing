@@ -1,0 +1,260 @@
+{% extends 'testing/base.html' %}
+
+{% block title %}{{ graph.name }} - Graph Detail{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1><i class="fas fa-sitemap me-2 text-primary"></i>{{ graph.name }}</h1>
+                    {% if graph.description %}
+                        <p class="text-muted mb-0">{{ graph.description }}</p>
+                    {% endif %}
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'edit_graph' graph.id %}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit me-1"></i>Edit
+                    </a>
+                    <a href="{% url 'manage_nodes_edges' graph.id %}" class="btn btn-outline-info">
+                        <i class="fas fa-cogs me-1"></i>Manage
+                    </a>
+                    <a href="{% url 'index' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ graph.get_nodes_count }}</h3>
+                    <p class="card-text">Nodes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">{{ graph.get_edges_count }}</h3>
+                    <p class="card-text">Edges</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-warning">{{ cyclomatic_complexity }}</h3>
+                    <p class="card-text">Cyclomatic Complexity</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-info">{{ graph_matrix.matrix|length }}</h3>
+                    <p class="card-text">Matrix Size</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graph Matrix -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-table me-2"></i>Graph Matrix</h5>
+                    <small>Matrix representation with edge labels</small>
+                </div>
+                <div class="card-body">
+                    {% if graph_matrix.matrix %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered matrix-table">
+                                <thead>
+                                    <tr>
+                                        <th class="node-header"></th>
+                                        {% for node in graph_matrix.nodes %}
+                                            <th class="node-header matrix-cell">{{ node.id }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in graph_matrix.matrix %}
+                                        <tr>
+                                            <th class="node-header matrix-cell">{{ graph_node_ids|slice:forloop.counter0|first }}</th>
+                                            {% for cell in row %}
+                                                <td class="matrix-cell {% if cell %}table-success{% endif %}">
+                                                    {{ cell|default:"-" }}
+                                                </td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Legend -->
+                        <div class="mt-3">
+                            <h6>Edge Legend:</h6>
+                            <div class="row">
+                                {% for edge in graph_matrix.edges %}
+                                    <div class="col-auto mb-2">
+                                        <span class="badge bg-secondary">{{ edge.label }}: {{ edge.from }} → {{ edge.to }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                            <h5>No nodes or edges defined</h5>
+                            <p class="text-muted">Add nodes and edges to generate the graph matrix.</p>
+                            <a href="{% url 'manage_nodes_edges' graph.id %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Add Nodes & Edges
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Matrix -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-link me-2"></i>Connection Matrix</h5>
+                    <small>Binary matrix for cyclomatic complexity calculation</small>
+                </div>
+                <div class="card-body">
+                    {% if connection_matrix.matrix %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered matrix-table">
+                                <thead>
+                                    <tr>
+                                        <th class="node-header"></th>
+                                        {% for node in connection_matrix.nodes %}
+                                            <th class="node-header matrix-cell">{{ node.id }}</th>
+                                        {% endfor %}
+                                        <th class="node-header matrix-cell">Row Sum</th>
+                                        <th class="node-header matrix-cell">Count-1</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in connection_matrix.matrix %}
+                                        <tr>
+                                            <th class="node-header matrix-cell">{{ connection_node_ids|slice:forloop.counter0|first }}</th>
+                                            {% for cell in row %}
+                                                <td class="matrix-cell {% if cell == 1 %}table-success{% endif %}">
+                                                    {{ cell }}
+                                                </td>
+                                            {% endfor %}
+                                            {% with row_sum=row|join:""|length %}
+                                                <td class="matrix-cell table-info">{{ row|join:""|length }}</td>
+                                                <td class="matrix-cell table-warning">
+                                                    {% if row|join:""|length > 0 %}
+                                                        {{ row|join:""|length|add:"-1" }}
+                                                    {% else %}
+                                                        0
+                                                    {% endif %}
+                                                </td>
+                                            {% endwith %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Calculation Steps -->
+                        <div class="mt-4">
+                            <h6>Cyclomatic Complexity Calculation Steps:</h6>
+                            <ol>
+                                <li>Count the number of 1s in each row</li>
+                                <li>Subtract 1 from each non-zero count</li>
+                                <li>Add all the results from step 2</li>
+                                <li>Add 1 to get the final cyclomatic complexity</li>
+                            </ol>
+                            <div class="alert alert-info">
+                                <strong>Result:</strong> Cyclomatic Complexity = <span class="badge bg-warning text-dark fs-6">{{ cyclomatic_complexity }}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                            <h5>No connection matrix available</h5>
+                            <p class="text-muted">Add nodes and edges to generate the connection matrix.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verification Methods -->
+    {% if graph.get_nodes_count > 0 and graph.get_edges_count > 0 %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-check-double me-2"></i>Verification Methods</h5>
+                    <small>Alternative methods to verify cyclomatic complexity</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Method 1: V(G) = E - N + 2P</h6>
+                            <p>
+                                E (Edges) = {{ graph.get_edges_count }}<br>
+                                N (Nodes) = {{ graph.get_nodes_count }}<br>
+                                P (Connected Components) = 1<br>
+                                <strong>Result: {{ graph.get_edges_count }} - {{ graph.get_nodes_count }} + 2(1) = {{ graph.get_edges_count|add:"-"|add:graph.get_nodes_count|add:"2" }}</strong>
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Method 2: V(G) = D + P</h6>
+                            <p>
+                                D (Decision Points) = ?<br>
+                                P (Connected Components) = 1<br>
+                                <em>Note: Decision points need manual identification</em>
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Method 3: Count Regions</h6>
+                            <p>
+                                Count the number of regions in the graph including the outer region.<br>
+                                <em>Note: Requires visual inspection of the graph</em>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add some interactivity for matrix cells
+document.addEventListener('DOMContentLoaded', function() {
+    const matrixCells = document.querySelectorAll('.matrix-cell');
+    matrixCells.forEach(cell => {
+        cell.addEventListener('mouseenter', function() {
+            this.style.backgroundColor = '#f8f9fa';
+        });
+        cell.addEventListener('mouseleave', function() {
+            this.style.backgroundColor = '';
+        });
+    });
+});
+</script>
+{% endblock %}

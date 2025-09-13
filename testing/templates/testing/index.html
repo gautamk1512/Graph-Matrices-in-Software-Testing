@@ -1,0 +1,157 @@
+{% extends 'testing/base.html' %}
+
+{% block title %}Home - Graph Matrices Testing{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold mb-4">Graph Matrices in Software Testing</h1>
+                <p class="lead mb-4">
+                    Explore control flow graphs, generate graph matrices, and calculate cyclomatic complexity 
+                    for software testing analysis.
+                </p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="{% url 'create_graph' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-plus me-2"></i>Create New Graph
+                    </a>
+                    <a href="{% url 'create_example_graph' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-lightbulb me-2"></i>Try Example
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-project-diagram me-2 text-primary"></i>Control Flow Graphs</h2>
+                <a href="{% url 'create_graph' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>New Graph
+                </a>
+            </div>
+
+            {% if graphs %}
+                <div class="row">
+                    {% for graph in graphs %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card graph-card h-100 shadow-sm">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-sitemap me-2"></i>{{ graph.name }}
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if graph.description %}
+                                        <p class="card-text text-muted">{{ graph.description|truncatewords:15 }}</p>
+                                    {% endif %}
+                                    
+                                    <div class="row text-center mb-3">
+                                        <div class="col-6">
+                                            <div class="border rounded p-2">
+                                                <div class="h4 text-primary mb-0">{{ graph.get_nodes_count }}</div>
+                                                <small class="text-muted">Nodes</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="border rounded p-2">
+                                                <div class="h4 text-success mb-0">{{ graph.get_edges_count }}</div>
+                                                <small class="text-muted">Edges</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-center mb-3">
+                                        <span class="badge bg-warning text-dark complexity-badge">
+                                            Complexity: {{ graph.calculate_cyclomatic_complexity }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'graph_detail' graph.id %}" class="btn btn-primary btn-sm flex-fill">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                        <a href="{% url 'edit_graph' graph.id %}" class="btn btn-outline-secondary btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'manage_nodes_edges' graph.id %}" class="btn btn-outline-info btn-sm">
+                                            <i class="fas fa-cogs"></i>
+                                        </a>
+                                    </div>
+                                    <small class="text-muted d-block mt-2">
+                                        Created: {{ graph.created_at|date:"M d, Y" }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-project-diagram fa-5x text-muted"></i>
+                    </div>
+                    <h3 class="text-muted mb-3">No Control Flow Graphs Yet</h3>
+                    <p class="text-muted mb-4">
+                        Create your first control flow graph to start analyzing graph matrices and cyclomatic complexity.
+                    </p>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="{% url 'create_graph' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-plus me-2"></i>Create Your First Graph
+                        </a>
+                        <a href="{% url 'create_example_graph' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-lightbulb me-2"></i>Try Example from GeeksforGeeks
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2>Features</h2>
+                <p class="text-muted">Comprehensive tools for software testing analysis</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="text-center">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fas fa-table fa-lg"></i>
+                    </div>
+                    <h5>Graph Matrix Generation</h5>
+                    <p class="text-muted">Automatically generate graph matrices from control flow graphs with edge labels.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="text-center">
+                    <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fas fa-calculator fa-lg"></i>
+                    </div>
+                    <h5>Cyclomatic Complexity</h5>
+                    <p class="text-muted">Calculate cyclomatic complexity using connection matrix method for testing analysis.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="text-center">
+                    <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fas fa-chart-line fa-lg"></i>
+                    </div>
+                    <h5>Visual Analysis</h5>
+                    <p class="text-muted">Interactive visualization of matrices and comprehensive testing metrics.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
