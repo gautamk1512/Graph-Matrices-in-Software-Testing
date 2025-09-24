@@ -1,8 +1,10 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from .models import ControlFlowGraph, Node, Edge
-from .forms import ControlFlowGraphForm, NodeFormSet, EdgeFormSet
+from .forms import ControlFlowGraphForm, NodeFormSet, EdgeFormSet, CustomUserCreationForm, CustomAuthenticationForm
 import json
 
 
@@ -45,6 +47,7 @@ def graph_detail(request, graph_id):
     return render(request, 'testing/graph_detail.html', context)
 
 
+@login_required
 def create_graph(request):
     """
     Create a new control flow graph with nodes and edges.
@@ -61,6 +64,7 @@ def create_graph(request):
     return render(request, 'testing/create_graph.html', {'form': form})
 
 
+@login_required
 def edit_graph(request, graph_id):
     """
     Edit an existing control flow graph.
@@ -79,6 +83,7 @@ def edit_graph(request, graph_id):
     return render(request, 'testing/edit_graph.html', {'form': form, 'graph': graph})
 
 
+@login_required
 def manage_nodes_edges(request, graph_id):
     """
     Manage nodes and edges for a specific graph.
@@ -107,6 +112,7 @@ def manage_nodes_edges(request, graph_id):
     return render(request, 'testing/manage_nodes_edges.html', context)
 
 
+@login_required
 def create_example_graph(request):
     """
     Create the example graph from GeeksforGeeks article for demonstration.
@@ -159,3 +165,60 @@ def api_cyclomatic_complexity(request, graph_id):
     graph = get_object_or_404(ControlFlowGraph, id=graph_id)
     complexity = graph.calculate_cyclomatic_complexity()
     return JsonResponse({'cyclomatic_complexity': complexity})
+
+
+def signup_view(request):
+    """
+    Handle user registration/sign-up.
+    """
+    if request.user.is_authenticated:
+        return redirect('testing:index')
+    
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            username = form.cleaned_data.get('username')
+            messages.success(request, f'Account created for {username}! You can now sign in.')
+            return redirect('testing:signin')
+    else:
+        form = CustomUserCreationForm()
+    
+    return render(request, 'testing/signup.html', {'form': form})
+
+
+def signin_view(request):
+    """
+    Handle user authentication/sign-in.
+    """
+    if request.user.is_authenticated:
+        return redirect('testing:index')
+    
+    if request.method == 'POST':
+        form = CustomAuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            username = form.cleaned_data.get('username')
+            password = form.cleaned_data.get('password')
+            user = authenticate(username=username, password=password)
+            if user is not None:
+                login(request, user)
+                messages.success(request, f'Welcome back, {username}!')
+                next_url = request.GET.get('next')
+                if next_url:
+                    return redirect(next_url)
+                return redirect('testing:index')
+    else:
+        form = CustomAuthenticationForm()
+    
+    return render(request, 'testing/signin.html', {'form': form})
+
+
+def signout_view(request):
+    """
+    Handle user logout/sign-out.
+    """
+    if request.user.is_authenticated:
+        username = request.user.username
+        logout(request)
+        messages.success(request, f'Goodbye, {username}! You have been signed out.')
+    return redirect('testing:index')
